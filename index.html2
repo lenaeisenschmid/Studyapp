@@ -1,0 +1,183 @@
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>School Study Hub</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 560px; margin: 16px auto; padding: 12px; background: #eef2ff; color: #1e293b; }
+    .header { text-align: center; margin-bottom: 14px; }
+    .header h1 { margin: 0; font-size: 1.55rem; color: #1d4ed8; }
+    .header p { margin: 4px 0 0; font-size: 0.88rem; color: #475569; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn { flex: 1; min-width: 100px; padding: 10px 6px; border: none; border-radius: 10px; background: #cbd5e1; color: #1e293b; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+    .tab-btn.active { background: #2563eb; color: white; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card { background: white; padding: 16px; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.07); margin-bottom: 14px; }
+    h2 { font-size: 1.15rem; margin-top: 0; color: #0f172a; }
+    h3 { font-size: 1rem; margin: 12px 0 6px; color: #1e3a8a; }
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin: 8px 0 4px; color: #334155; }
+    select, input, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; font-family: inherit; }
+    textarea { min-height: 95px; resize: vertical; }
+    button.primary { width: 100%; background: #2563eb; color: white; border: none; padding: 11px; border-radius: 8px; font-size: 0.96rem; font-weight: 600; cursor: pointer; margin-top: 10px; }
+    button.green { width: 100%; background: #16a34a; color: white; border: none; padding: 10px; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 8px; }
+    button.small { background: #2563eb; color: white; border: none; padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #64748b; color: white; border: none; padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; cursor: pointer; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .pill { display: inline-block; background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; margin: 4px 4px 0 0; }
+    .teacher-item, .assessment-item { border: 1px solid #e2e8f0; background: #f8fafc; padding: 12px; border-radius: 10px; margin-top: 10px; }
+    .quiz-q { background: #f8fafc; padding: 12px; border-radius: 10px; margin-bottom: 10px; border: 1px solid #e2e8f0; }
+    .quiz-opt { display: block; width: 100%; text-align: left; background: white; border: 1px solid #cbd5e1; padding: 9px 12px; border-radius: 8px; margin-top: 6px; cursor: pointer; font-size: 0.9rem; }
+    .quiz-opt.correct { background: #dcfce7; border-color: #16a34a; font-weight: 600; }
+    .quiz-opt.wrong { background: #fee2e2; border-color: #dc2626; }
+    .chat-box { height: 240px; overflow-y: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .msg { padding: 9px 12px; border-radius: 10px; max-width: 85%; font-size: 0.9rem; line-height: 1.4; white-space: pre-wrap; }
+    .msg.user { background: #2563eb; color: white; align-self: flex-end; }
+    .msg.ai { background: #e2e8f0; color: #0f172a; align-self: flex-start; }
+    #timer { font-size: 2.6rem; font-weight: bold; text-align: center; margin: 8px 0; color: #2563eb; }
+    .result { font-weight: bold; color: #16a34a; margin-top: 8px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🎓 School Study Hub</h1>
+    <p>Teacher test guides, AI notes, practice quizzes & study tools</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('find', this)">🔍 Find Teacher</button>
+    <button class="tab-btn" onclick="showTab('learn', this)">✨ AI Notes & Quiz</button>
+    <button class="tab-btn" onclick="showTab('tutor', this)">🤖 AI Tutor</button>
+    <button class="tab-btn" onclick="showTab('teacher', this)">👩‍🏫 Teachers</button>
+    <button class="tab-btn" onclick="showTab('tools', this)">⏱️ Grades</button>
+  </div>
+
+  <!-- TAB 1: FIND YOUR TEACHER -->
+  <div id="find" class="section active">
+    <div class="card">
+      <h2>🔍 Find Your Teacher</h2>
+      <p style="font-size:0.86rem; color:#475569; margin-top:0;">Search your teacher's name to see upcoming tests, study topics, and practice questions.</p>
+      <input id="teacherSearch" placeholder="Type teacher's name (e.g. Mr. Smith)..." oninput="renderTeacherSearch()" />
+      <div id="teacherResults"></div>
+    </div>
+
+    <div class="card" id="studentStudyView" style="display:none;">
+      <div class="row" style="justify-content:space-between;">
+        <h2 id="studyTeacherTitle" style="margin:0;">Teacher Study Guide</h2>
+        <button class="secondary" onclick="document.getElementById('studentStudyView').style.display='none'">Close</button>
+      </div>
+      <p id="studyTeacherMeta" style="font-size:0.85rem; color:#475569;"></p>
+      <div id="studyAssessmentsList"></div>
+    </div>
+
+    <div class="card">
+      <h2>📲 Load a Shared Class Code</h2>
+      <p style="font-size:0.84rem; color:#475569; margin-top:0;">If your teacher shared a class code from another device, paste it below:</p>
+      <div class="row">
+        <input id="importCodeInput" placeholder="Paste teacher share code..." />
+        <button class="small" onclick="importTeacherCode()">Load</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: AI NOTES & QUIZ -->
+  <div id="learn" class="section">
+    <div class="card">
+      <h2>✨ Generate AI Study Notes</h2>
+      <label>Grade Level</label>
+      <select id="gradeSelect">
+        <option value="Grade 9">Grade 9</option>
+        <option value="Grade 10">Grade 10</option>
+        <option value="Grade 11">Grade 11</option>
+        <option value="Grade 12">Grade 12</option>
+      </select>
+      <label>Subject</label>
+      <select id="subjectSelect">
+        <option value="Science / Biology">Science / Biology</option>
+        <option value="Chemistry">Chemistry</option>
+        <option value="Physics">Physics</option>
+        <option value="Math">Math</option>
+        <option value="Computer Science">Computer Science</option>
+        <option value="History / Geography">History / Geography</option>
+        <option value="English">English</option>
+        <option value="French">French</option>
+      </select>
+      <label>What are you learning right now?</label>
+      <input id="topicInput" placeholder="e.g. Cell Division, Linear Equations, Electricity..." />
+      <button class="primary" onclick="generateNotes()">Generate Study Notes</button>
+    </div>
+
+    <div class="card">
+      <h2>📄 Study Notes (AI or Upload Your Own)</h2>
+      <input type="file" id="fileUpload" accept=".txt,.md,.csv" onchange="loadFile(event)" />
+      <textarea id="studyNotes" style="margin-top:8px;" placeholder="Generated notes or your uploaded class notes appear here..."></textarea>
+      <button class="green" onclick="generateQuiz()">📝 Generate Practice Quiz From Notes</button>
+    </div>
+
+    <div class="card" id="quizCard" style="display:none;">
+      <h2>Practice Quiz</h2>
+      <div id="quizContainer"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: AI TUTOR -->
+  <div id="tutor" class="section">
+    <div class="card">
+      <h2>🤖 AI Study Assistant</h2>
+      <div id="chatBox" class="chat-box">
+        <div class="msg ai">Hi! Ask me anything about your homework or the notes you generated!</div>
+      </div>
+      <div class="row">
+        <input id="chatInput" placeholder="Ask a question..." onkeypress="if(event.key==='Enter') askTutor()" />
+        <button class="small" onclick="askTutor()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: TEACHER PORTAL -->
+  <div id="teacher" class="section">
+    <div class="card" id="teacherAuthCard">
+      <h2>👩‍🏫 Teacher Profile Setup & Login</h2>
+      <label>Teacher Name</label>
+      <input id="tNameInput" placeholder="e.g. Ms. Johnson" />
+      <label>4-Digit PIN (to access your account later)</label>
+      <input id="tPinInput" type="password" maxlength="4" placeholder="e.g. 1234" />
+
+      <label>Grades You Teach (Pick & click +)</label>
+      <div class="row">
+        <select id="tGradePicker">
+          <option value="Grade 9">Grade 9</option>
+          <option value="Grade 10">Grade 10</option>
+          <option value="Grade 11">Grade 11</option>
+          <option value="Grade 12">Grade 12</option>
+        </select>
+        <button class="small" type="button" onclick="addTeacherGrade()">+ Add</button>
+      </div>
+      <div id="tSelectedGrades" style="margin-top:6px;"></div>
+
+      <label>Subject You Teach (Type or pick from list)</label>
+      <input id="tSubjectInput" list="subjectSuggestions" placeholder="Type your subject (e.g. Grade 9 Science)..." />
+      <datalist id="subjectSuggestions">
+        <option value="Math">
+        <option value="Science">
+        <option value="Biology">
+        <option value="Chemistry">
+        <option value="Physics">
+        <option value="English">
+        <option value="History">
+        <option value="Geography">
+        <option value="French">
+        <option value="Computer Science">
+      </datalist>
+
+      <button class="primary" onclick="saveOrLoginTeacher()">Create Profile / Log In</button>
+    </div>
+
+    <div class="card" id="teacherDashboard" style="display:none;">
+      <div class="row" style="justify-content:space-between;">
+        <h2 id="dashTeacherName" style="margin:0;">Teacher Dashboard</h2>
+        <button class="secondary" onclick="logoutTeacher()">Log Out</button>
+      </div>
